@@ -13,12 +13,14 @@ LABEL org.opencontainers.image.version="${VERSION}"
 LABEL org.opencontainers.image.revision="${VCS_REF}"
 LABEL org.opencontainers.image.created="${BUILD_DATE}"
 
-# AWS CLI v2 has no official musl build, so the Alpine variants stay on the pip
-# packages. Toolchain packages are grouped in a virtual dep so they can be dropped
-# once the wheels that need compiling on arm64 are built.
+# AWS CLI v2 comes from Alpine's signed community repository (AWS publishes no
+# musl bundle, and pip only ships the v1 CLI). awsebcli has no v2 equivalent and
+# stays on pip in a venv; the toolchain only builds the wheels that need
+# compiling on arm64 and is dropped in the same layer.
 RUN set -eux; \
     apk add --no-cache \
       bash \
+      aws-cli \
       ca-certificates \
       curl \
       git \
@@ -41,7 +43,7 @@ RUN set -eux; \
     npm install -g pnpm vercel; \
     python3 -m venv /opt/venv; \
     /opt/venv/bin/pip install --no-cache-dir --upgrade pip; \
-    /opt/venv/bin/pip install --no-cache-dir awsebcli awscli; \
+    /opt/venv/bin/pip install --no-cache-dir awsebcli; \
     apk del .build-deps
 
 ENV PATH="/opt/venv/bin:$PATH"

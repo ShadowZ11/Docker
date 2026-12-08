@@ -121,7 +121,7 @@ jobs:
               "context": "docker-dind/aws-cli",
               "image": "docker-dind-aws-cli",
               "description": "Docker-in-Docker image with Node.js, AWS CLI and Terraform",
-              "smoke": "docker --version && node --version && aws --version && eb --version && terraform -version"
+              "smoke": "docker --version && node --version && aws --version | grep aws-cli/2 && eb --version && terraform -version"
             },
             {
               "key": "dind_azure",
@@ -144,14 +144,14 @@ jobs:
               "context": "docker-maven",
               "image": "maven-terraform",
               "description": "Maven tool image with AWS CLI, Azure CLI, Google Cloud CLI, kubectl, Helm and Terraform",
-              "smoke": "mvn -v && aws --version && eb --version && az version && gcloud --version && kubectl version --client && helm version && terraform -version"
+              "smoke": "mvn -v && aws --version | grep aws-cli/2 && eb --version && az version && gcloud --version && kubectl version --client && helm version && terraform -version"
             },
             {
               "key": "maven_aws",
               "context": "docker-maven/aws-cli",
               "image": "maven-aws-cli",
               "description": "Maven image with AWS CLI, kubectl, Helm and Terraform",
-              "smoke": "mvn -v && aws --version && eb --version && kubectl version --client && helm version && terraform -version"
+              "smoke": "mvn -v && aws --version | grep aws-cli/2 && eb --version && kubectl version --client && helm version && terraform -version"
             },
             {
               "key": "maven_azure",
@@ -173,14 +173,14 @@ jobs:
               "context": "docker-nodeJS",
               "image": "node-aws-terraform",
               "description": "Node.js tool image with AWS CLI, Azure CLI, Google Cloud CLI, kubectl, Helm and Terraform",
-              "smoke": "node -v && aws --version && eb --version && az version && gcloud --version && kubectl version --client && helm version && terraform -version"
+              "smoke": "node -v && aws --version | grep aws-cli/2 && eb --version && az version && gcloud --version && kubectl version --client && helm version && terraform -version"
             },
             {
               "key": "node_aws",
               "context": "docker-nodeJS/aws-cli",
               "image": "node-aws-cli",
               "description": "Node.js image with AWS CLI, kubectl and Terraform",
-              "smoke": "node -v && aws --version && eb --version && kubectl version --client && terraform -version"
+              "smoke": "node -v && aws --version | grep aws-cli/2 && eb --version && kubectl version --client && terraform -version"
             },
             {
               "key": "node_azure",

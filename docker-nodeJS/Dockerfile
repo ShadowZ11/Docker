@@ -13,11 +13,13 @@ LABEL org.opencontainers.image.version="${VERSION}"
 LABEL org.opencontainers.image.revision="${VCS_REF}"
 LABEL org.opencontainers.image.created="${BUILD_DATE}"
 
-# Neither AWS nor Microsoft publish a musl build of their CLI, so both come from
-# pip. Several dependencies have no musllinux wheel and must be compiled, hence
-# the toolchain - dropped again once the venv is built.
+# Neither AWS nor Microsoft publish a musl build of their CLI. AWS CLI v2 comes
+# from Alpine's signed community repository (pip only ships v1); azure-cli and
+# awsebcli stay on pip. Several of their dependencies have no musllinux wheel and
+# must be compiled, hence the toolchain - dropped again once the venv is built.
 RUN set -eux; \
     apk add --no-cache \
+      aws-cli \
       bash \
       ca-certificates \
       curl \
@@ -43,7 +45,7 @@ RUN set -eux; \
     ln -sf python3 /usr/bin/python; \
     python3 -m venv /opt/venv; \
     /opt/venv/bin/pip install --no-cache-dir --upgrade pip; \
-    /opt/venv/bin/pip install --no-cache-dir awsebcli awscli azure-cli; \
+    /opt/venv/bin/pip install --no-cache-dir awsebcli azure-cli; \
     npm install -g pnpm vercel firebase-tools; \
     apk del .build-deps; \
     rm -rf /root/.cargo /root/.cache /root/.npm

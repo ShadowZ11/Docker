@@ -20,11 +20,13 @@ LABEL org.opencontainers.image.created="${BUILD_DATE}"
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 
-# AWS CLI v2 has no official musl build, so this stays on the pip packages. The
-# toolchain only builds the wheels that need compiling on arm64 and is dropped in
-# the same layer.
+# AWS CLI v2 comes from Alpine's signed community repository (AWS publishes no
+# musl bundle, and pip only ships the v1 CLI). awsebcli has no v2 equivalent and
+# stays on pip in a venv; the toolchain only builds the wheels that need
+# compiling on arm64 and is dropped in the same layer.
 RUN set -eux; \
     apk add --no-cache \
+      aws-cli \
       bash \
       ca-certificates \
       curl \
@@ -49,7 +51,7 @@ RUN set -eux; \
     npm i -g yarn; \
     python3 -m venv /opt/venv; \
     /opt/venv/bin/pip install --no-cache-dir --upgrade pip; \
-    /opt/venv/bin/pip install --no-cache-dir awsebcli awscli; \
+    /opt/venv/bin/pip install --no-cache-dir awsebcli; \
     apk del .build-deps; \
     rm -rf /root/.cargo /root/.cache /root/.npm
 

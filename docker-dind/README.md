@@ -11,8 +11,9 @@ available in the same job. It is based on `docker:29-dind`.
 - **Various dependencies:** CA certificates, curl for making HTTP requests, git for version
   control, jq for JSON processing, unzip/zip for decompressing files, and bash for command
   interpretation.
-- **Node.js and npm:** Included for scripts that need a JavaScript runtime, plus Yarn installed
-  globally.
+- **Node.js and npm:** Included for scripts that need a JavaScript runtime, plus Corepack
+  enabled: `yarn` and `pnpm` are Corepack shims that use the version pinned in the project's
+  `packageManager` field (Yarn 1 / latest pnpm otherwise), downloaded on first use.
 - **Terraform:** An Open Source Infrastructure as Code (IaC) tool. Terraform lets you define and
   provide datacenter infrastructure using a declarative configuration language.
 

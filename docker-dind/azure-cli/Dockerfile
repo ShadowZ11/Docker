@@ -20,6 +20,11 @@ LABEL org.opencontainers.image.created="${BUILD_DATE}"
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 
+# Corepack est réinstallé depuis npm (la copie livrée avec Node 24 a des clés de
+# signature figées, et Node 25+ ne l'embarque plus) puis activé : il fournit les
+# shims yarn/pnpm qui respectent le champ "packageManager" du package.json.
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+
 # Microsoft publishes no musl package for the Azure CLI, so it is installed from
 # pip. cargo/gcc/musl-dev/linux-headers only exist to compile the wheels it needs on
 # musl; keeping them in the final image would cost several hundred MB.
@@ -48,7 +53,9 @@ RUN set -eux; \
       musl-dev \
       openssl-dev \
       python3-dev; \
-    npm i -g yarn; \
+    npm i -g corepack; \
+    corepack enable; \
+    corepack --version; \
     python3 -m venv /opt/venv; \
     /opt/venv/bin/pip install --no-cache-dir --upgrade pip; \
     /opt/venv/bin/pip install --no-cache-dir azure-cli; \

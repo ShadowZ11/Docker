@@ -20,6 +20,11 @@ LABEL org.opencontainers.image.created="${BUILD_DATE}"
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 
+# Corepack est réinstallé depuis npm (la copie livrée avec Node 24 a des clés de
+# signature figées, et Node 25+ ne l'embarque plus) puis activé : il fournit les
+# shims yarn/pnpm qui respectent le champ "packageManager" du package.json.
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+
 # Kept free of cloud CLIs: when DinD runs as a CI service the job container calls
 # them, not the daemon. Use the aws-cli / azure-cli variants if the job needs them.
 RUN set -eux; \
@@ -37,7 +42,9 @@ RUN set -eux; \
     ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx; \
     node --version; \
     npm --version; \
-    npm i -g yarn; \
+    npm i -g corepack; \
+    corepack enable; \
+    corepack --version; \
     rm -rf /root/.npm
 
 # Terraform tracks upstream latest (see CLAUDE.md) but the download is

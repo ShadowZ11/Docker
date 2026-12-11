@@ -20,6 +20,11 @@ LABEL org.opencontainers.image.created="${BUILD_DATE}"
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 
+# Corepack est réinstallé depuis npm (la copie livrée avec Node 24 a des clés de
+# signature figées, et Node 25+ ne l'embarque plus) puis activé : il fournit les
+# shims yarn/pnpm qui respectent le champ "packageManager" du package.json.
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+
 # AWS CLI v2 comes from Alpine's signed community repository (AWS publishes no
 # musl bundle, and pip only ships the v1 CLI). awsebcli has no v2 equivalent and
 # stays on pip in a venv; the toolchain only builds the wheels that need
@@ -48,7 +53,9 @@ RUN set -eux; \
       musl-dev \
       openssl-dev \
       python3-dev; \
-    npm i -g yarn; \
+    npm i -g corepack; \
+    corepack enable; \
+    corepack --version; \
     python3 -m venv /opt/venv; \
     /opt/venv/bin/pip install --no-cache-dir --upgrade pip; \
     /opt/venv/bin/pip install --no-cache-dir awsebcli; \
